@@ -30,6 +30,17 @@ There's nothing to set up. `au` reads the logins your agents' CLIs already keep 
 
 ## Install
 
+Download the prebuilt binary (macOS and Linux, Intel and ARM; about 3 MB, no Go needed):
+
+```sh
+mkdir -p ~/.local/bin
+curl -fsSL "https://github.com/iraosandeep/agent-usage/releases/latest/download/au_$(uname -s | tr A-Z a-z)_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar -xz -C ~/.local/bin au
+```
+
+Make sure `~/.local/bin` is on your `PATH`. Archives and checksums are also on the [releases page](https://github.com/iraosandeep/agent-usage/releases).
+
+### With Go
+
 You need Go 1.26 or newer.
 
 ```sh
@@ -54,6 +65,7 @@ au claude codex     # only these agents
 au --plain          # print a one-shot text summary and exit
 au --json           # print results as JSON (for scripts and status bars)
 au --all            # include agents you've hidden
+au --version        # print the version
 ```
 
 When stdout isn't a terminal (for example `au | less`), it prints the plain summary automatically.
@@ -120,6 +132,15 @@ An agent you haven't installed or logged into shows **not set up**, with the com
 ## Adding an agent
 
 Each agent is one file in `internal/provider/`. It's a function that returns a `Result`: a plan, a headline percent, and groups of `Text`/`Bar` rows. Register it in `provider.All()` and the TUI, `--plain` and `--json` output all pick it up.
+
+## Releasing
+
+Push a version tag. GitHub Actions runs GoReleaser, which builds the binaries and publishes the release:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
 
 ## Credits
 

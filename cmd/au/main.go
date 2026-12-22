@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"runtime/debug"
 	"strings"
 	"sync"
 
@@ -32,17 +33,35 @@ usage:
 flags:
 `
 
+// version is set by GoReleaser; other builds fall back to the module version.
+var version string
+
+func versionString() string {
+	if version != "" {
+		return version
+	}
+	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" {
+		return bi.Main.Version
+	}
+	return "dev"
+}
+
 func main() {
 	plain := flag.Bool("plain", false, "print a one-shot summary instead of the TUI")
 	asJSON := flag.Bool("json", false, "print results as JSON")
 	only := flag.String("only", "", "comma-separated agents to show, e.g. claude,codex")
 	all := flag.Bool("all", false, "include hidden agents")
+	showVersion := flag.Bool("version", false, "print the version and exit")
 	flag.Usage = func() {
 		fmt.Fprint(os.Stderr, usage)
 		flag.PrintDefaults()
 		fmt.Fprintf(os.Stderr, "\nagents: %s\n", strings.Join(agentIDs(), ", "))
 	}
 	flag.Parse()
+	if *showVersion {
+		fmt.Println("au", versionString())
+		return
+	}
 	args := flag.Args()
 	cfg := config.Load()
 
